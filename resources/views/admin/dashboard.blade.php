@@ -179,72 +179,40 @@
                             <h2 class="font-display font-bold">Ringkasan Status Pengaduan</h2>
                             <p class="mt-1 text-xs text-slate-400">Distribusi seluruh pengaduan yang masuk</p>
                             <div class="mt-7 space-y-6">
-                                <div>
-                                    <div class="mb-2 flex justify-between text-xs">
-                                        <span class="text-slate-500">Menunggu</span>
-                                        <span class="font-bold">
-                                            {{ $stats['pending'] }}
-                                            <span class="ml-2 font-normal text-slate-400">{{ $stats['pending'] / $total * 100 }}%</span>
-                                        </span>
-                                    </div>
-                                    <div
-                                        class="h-2.5 overflow-hidden rounded-full bg-slate-100"
-                                        role="meter"
-                                        aria-label="Menunggu"
-                                        aria-valuenow="1"
-                                        aria-valuemin="0"
-                                        aria-valuemax="3"
-                                    >
+                                @foreach ([
+                                    'pending' => ['Menunggu', 'bg-amber-400'],
+                                    'proses' => ['Sedang Diproses', 'bg-blue-500'],
+                                    'selesai' => ['Selesai', 'bg-green-500'],
+                                ] as $statusKey => [$statusLabel, $statusColor])
+
+                                @php
+                                $jumlah = $stats[$statusKey] ?? 0;
+                                $persen = $total > 0 ? ($jumlah / $total) * 100 : 0;
+                                @endphp
+
+                                    <div>
+                                        <div class="mb-2 flex justify-between text-xs">
+                                            <span class="text-slate-500">{{ $statusLabel }}</span>
+                                            <span class="font-bold">
+                                                {{ $jumlah }}
+                                                <span class="ml-2 font-normal text-slate-400">{{ $persen }}%</span>
+                                            </span>
+                                        </div>
                                         <div
-                                            class="h-full rounded-full bg-amber-400"
-                                            style="width: {{ $stats['pending'] / $total * 100 }}%"
-                                        ></div>
+                                            class="h-2.5 overflow-hidden rounded-full bg-slate-100"
+                                            role="meter"
+                                            aria-label="{{ $statusLabel }} progress: {{ $persen }}%"
+                                            aria-valuenow="{{ $jumlah }}"
+                                            aria-valuemin="0"
+                                            aria-valuemax="{{ $total }}"
+                                        >
+                                            <div
+                                                class="h-full rounded-full {{ $statusColor }}"
+                                                style="width: {{ $persen }}%"
+                                            ></div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div>
-                                    <div class="mb-2 flex justify-between text-xs">
-                                        <span class="text-slate-500">Sedang Diproses</span>
-                                        <span class="font-bold">
-                                            {{ $stats['proses'] }}
-                                            <span class="ml-2 font-normal text-slate-400">{{ $stats['proses'] / $total * 100 }}%</span>
-                                        </span>
-                                    </div>
-                                    <div
-                                        class="h-2.5 overflow-hidden rounded-full bg-slate-100"
-                                        role="meter"
-                                        aria-label="Sedang Diproses"
-                                        aria-valuenow="1"
-                                        aria-valuemin="0"
-                                        aria-valuemax="3"
-                                    >
-                                        <div
-                                            class="h-full rounded-full bg-blue-500"
-                                            style="width: {{ $stats['proses'] / $total * 100 }}%"
-                                        ></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="mb-2 flex justify-between text-xs">
-                                        <span class="text-slate-500">Selesai</span>
-                                        <span class="font-bold">
-                                            {{ $stats['selesai'] }}
-                                            <span class="ml-2 font-normal text-slate-400">{{ $stats['selesai'] / $total * 100 }}%</span>
-                                        </span>
-                                    </div>
-                                    <div
-                                        class="h-2.5 overflow-hidden rounded-full bg-slate-100"
-                                        role="meter"
-                                        aria-label="Selesai"
-                                        aria-valuenow="1"
-                                        aria-valuemin="0"
-                                        aria-valuemax="3"
-                                    >
-                                        <div
-                                            class="h-full rounded-full bg-emerald-500"
-                                            style="width: {{ $stats['selesai'] / $total * 100 }}%"
-                                        ></div>
-                                    </div>
-                                </div>
+                                @endforeach
                             </div>
                         </section>
                         <section class="flex flex-col justify-between rounded-2xl bg-blue-950 p-7 text-white">
